@@ -79,8 +79,9 @@ $keep = ['status' => $filter['status'], 'jahr' => $filter['year'], 'q' => $filte
                     <td><?= e(customerLine($row['customer'])) ?></td>
                     <td><?= $row['doc_type'] === 'credit_note' ? 'Storno' : 'Rechnung' ?></td>
                     <td><span class="badge badge--<?= e($row['status']) ?>"><?= e(statusLabel((string) $row['status'])) ?></span></td>
-                    <td class="num"><?= e(eur((int) $row['net_total_cents'])) ?></td>
-                    <td class="num"><?= e(eur((int) $row['gross_total_cents'])) ?></td>
+                    <?php $sign = $row['doc_type'] === 'credit_note' ? -1 : 1; ?>
+                    <td class="num"><?= e(eur($sign * (int) $row['net_total_cents'])) ?></td>
+                    <td class="num"><?= e(eur($sign * (int) $row['gross_total_cents'])) ?></td>
                     <td class="num">
                         <?php if ($row['status'] !== 'draft'): ?>
                             <a href="/rechnungen/<?= e($row['id']) ?>/pdf">PDF</a>

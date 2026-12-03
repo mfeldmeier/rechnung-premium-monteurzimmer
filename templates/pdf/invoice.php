@@ -35,6 +35,10 @@ $isDraft  = $invoice['status'] === 'draft';
 $isStorno = $invoice['doc_type'] === 'credit_note';
 $heading  = $isStorno ? 'Storno-Rechnung' : 'Rechnung';
 
+// Gespeichert und im ZUGFeRD (Typcode 381) bleiben Stornobetraege positiv,
+// gedruckt werden sie mit Minus, damit die Gegenbuchung auf dem Beleg steht.
+$sign = $isStorno ? -1 : 1;
+
 // Welche Preisbasis in der Positionstabelle steht. Im Netto-Modus zeigt die
 // Tabelle Nettobetraege, damit ihre Summe zu den Netto-Zeilen im Summenblock
 // passt; die Steuer kommt dann sichtbar darunter dazu.
@@ -366,8 +370,8 @@ $footerLine4 = $agbUrl !== ''
                 ? $lineCents / $quantity
                 : (float) $item['unit_price_gross_cents'];
             ?>
-            <td class="col-price"><?= $e(Format::unitPrice($unitCents)) ?></td>
-            <td class="col-sum"><?= $e(Format::money($lineCents)) ?></td>
+            <td class="col-price"><?= $e(Format::unitPrice($sign * $unitCents)) ?></td>
+            <td class="col-sum"><?= $e(Format::money($sign * $lineCents)) ?></td>
         </tr>
     <?php endforeach; ?>
     </tbody>
@@ -379,25 +383,25 @@ $footerLine4 = $agbUrl !== ''
     <tr>
         <td class="spacer"></td>
         <td class="label"><?= $e($group['exemption_reason'] ?? '') ?></td>
-        <td class="value"><?= $e(Format::euro($group['gross_cents'])) ?></td>
+        <td class="value"><?= $e(Format::euro($sign * $group['gross_cents'])) ?></td>
     </tr>
         <?php else: ?>
     <tr>
         <td class="spacer"></td>
         <td class="label">Netto <?= $e(Format::percent($group['rate_bp'])) ?>&nbsp;%</td>
-        <td class="value"><?= $e(Format::euro($group['net_cents'])) ?></td>
+        <td class="value"><?= $e(Format::euro($sign * $group['net_cents'])) ?></td>
     </tr>
     <tr>
         <td class="spacer"></td>
         <td class="label"><?= $grossPrices ? 'davon' : 'zzgl.' ?> <?= $e(Format::percent($group['rate_bp'])) ?>&nbsp;% MwSt</td>
-        <td class="value"><?= $e(Format::euro($group['tax_cents'])) ?></td>
+        <td class="value"><?= $e(Format::euro($sign * $group['tax_cents'])) ?></td>
     </tr>
         <?php endif; ?>
     <?php endforeach; ?>
     <tr class="grand">
         <td class="spacer"></td>
         <td class="label">Brutto Gesamt</td>
-        <td class="value"><?= $e(Format::euro($invoice['gross_total_cents'])) ?></td>
+        <td class="value"><?= $e(Format::euro($sign * $invoice['gross_total_cents'])) ?></td>
     </tr>
 </table>
 

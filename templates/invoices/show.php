@@ -6,6 +6,7 @@
  */
 $customer = $invoice['customer'];
 $isCredit = $invoice['doc_type'] === 'credit_note';
+$sign     = $isCredit ? -1 : 1;
 ?>
 <div class="pagehead">
     <h1>
@@ -91,11 +92,11 @@ $isCredit = $invoice['doc_type'] === 'credit_note';
                     <?php endif; ?>
                 </td>
                 <td class="num"><?= e(rtrim(rtrim(number_format($item['quantity'], 2, ',', '.'), '0'), ',')) ?></td>
-                <td class="num"><?= e(eur($item['unit_price_gross_cents'])) ?></td>
+                <td class="num"><?= e(eur($sign * $item['unit_price_gross_cents'])) ?></td>
                 <td class="num">
                     <?= $item['tax_category'] === 'S' ? e(pct($item['tax_rate_bp'])) : 'steuerfrei' ?>
                 </td>
-                <td class="num"><?= e(eur($item['line_gross_cents'])) ?></td>
+                <td class="num"><?= e(eur($sign * $item['line_gross_cents'])) ?></td>
             </tr>
         <?php endforeach; ?>
         </tbody>
@@ -112,12 +113,12 @@ $isCredit = $invoice['doc_type'] === 'credit_note';
                     Netto
                     <?= $group['category'] === 'S' ? e(pct((int) $group['rate_bp'])) : 'steuerfrei' ?>
                 </th>
-                <td class="num"><?= e(eur((int) $group['net_cents'])) ?></td>
+                <td class="num"><?= e(eur($sign * (int) $group['net_cents'])) ?></td>
             </tr>
             <?php if ((int) $group['tax_cents'] !== 0): ?>
                 <tr>
                     <th>zzgl. <?= e(pct((int) $group['rate_bp'])) ?> USt</th>
-                    <td class="num"><?= e(eur((int) $group['tax_cents'])) ?></td>
+                    <td class="num"><?= e(eur($sign * (int) $group['tax_cents'])) ?></td>
                 </tr>
             <?php endif; ?>
             <?php if (($group['exemption_reason'] ?? null) !== null): ?>
@@ -128,7 +129,7 @@ $isCredit = $invoice['doc_type'] === 'credit_note';
         <?php endforeach; ?>
         <tr class="totals-sum">
             <th>Gesamt brutto</th>
-            <td class="num"><?= e(eur((int) $invoice['gross_total_cents'])) ?></td>
+            <td class="num"><?= e(eur($sign * (int) $invoice['gross_total_cents'])) ?></td>
         </tr>
     </table>
 </section>

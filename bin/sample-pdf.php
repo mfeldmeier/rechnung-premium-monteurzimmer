@@ -207,4 +207,17 @@ foreach (['brutto' => true, 'netto' => false] as $label => $pricesIncludeTax) {
         count($items),
         number_format($totals->grossTotalCents / 100, 2, ',', '.'),
     );
+
+    if ($pricesIncludeTax) {
+        $storno = array_merge($invoice, [
+            'doc_type'               => 'credit_note',
+            'number'                 => '70/2026',
+            'cancels_invoice_id'     => 999,
+            'cancels_invoice_number' => '69/2026',
+            'cancel_reason'          => 'Buchung storniert',
+        ]);
+        $path = rtrim($target, '/') . '/muster-storno.pdf';
+        file_put_contents($path, $renderer->render($storno, archival: false));
+        printf("storno: %s\n", $path);
+    }
 }

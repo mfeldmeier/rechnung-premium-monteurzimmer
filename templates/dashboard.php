@@ -65,7 +65,7 @@
                     <td><?= e(dmy((string) $row['invoice_date'])) ?></td>
                     <td><?= e(customerLine($row['customer'])) ?></td>
                     <td><span class="badge badge--<?= e($row['status']) ?>"><?= e(statusLabel((string) $row['status'])) ?></span></td>
-                    <td class="num"><?= e(eur((int) $row['gross_total_cents'])) ?></td>
+                    <td class="num"><?= e(eur(($row['doc_type'] === 'credit_note' ? -1 : 1) * (int) $row['gross_total_cents'])) ?></td>
                     <td class="num"><a href="/rechnungen/<?= e($row['id']) ?>">öffnen</a></td>
                 </tr>
             <?php endforeach; ?>
