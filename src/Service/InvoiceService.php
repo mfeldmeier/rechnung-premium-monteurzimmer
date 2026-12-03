@@ -19,6 +19,12 @@ use Pmz\Support\Db;
 
 final class InvoiceService
 {
+    /**
+     * Ersetzt beim Storno den Zahlungstext des Originals - "zahlbar innerhalb
+     * von 14 Tagen" waere auf einer Gutschrift falsch.
+     */
+    public const CREDIT_NOTE_TERMS = 'Der Betrag wird erstattet bzw. mit offenen Forderungen verrechnet.';
+
     public function __construct(
         private readonly InvoiceRepo $invoices = new InvoiceRepo(),
         private readonly SettingsRepo $settings = new SettingsRepo(),
@@ -191,7 +197,7 @@ final class InvoiceService
                 'customer_freeform'  => $original['customer_freeform'] ?? null,
                 'customer_snapshot'  => $original['customer_snapshot'],
                 'seller_snapshot'    => $original['seller_snapshot'],
-                'payment_terms_text' => $original['payment_terms_text'],
+                'payment_terms_text' => self::CREDIT_NOTE_TERMS,
                 'closing_text'       => $original['closing_text'],
                 'prices_include_tax' => $original['prices_include_tax'] ?? 1,
                 'net_total_cents'    => $original['net_total_cents'],

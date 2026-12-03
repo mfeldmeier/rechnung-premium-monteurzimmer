@@ -215,6 +215,7 @@ foreach (['brutto' => true, 'netto' => false] as $label => $pricesIncludeTax) {
             'cancels_invoice_id'     => 999,
             'cancels_invoice_number' => '69/2026',
             'cancel_reason'          => 'Buchung storniert',
+            'payment_terms_text'     => \Pmz\Service\InvoiceService::CREDIT_NOTE_TERMS,
         ]);
         $path = rtrim($target, '/') . '/muster-storno.pdf';
         file_put_contents($path, $renderer->render($storno, archival: false));
